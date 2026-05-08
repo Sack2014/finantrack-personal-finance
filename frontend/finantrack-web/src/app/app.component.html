@@ -1,0 +1,95 @@
+<main class="page">
+  <section class="hero">
+    <div>
+      <p class="eyebrow">Portafolio Full Stack</p>
+      <h1>FinanTrack</h1>
+      <p class="subtitle">Gestor de finanzas personales desarrollado con Angular y Spring Boot.</p>
+    </div>
+  </section>
+
+  <section class="summary" *ngIf="resumen">
+    <article class="card">
+      <span>Total ingresos</span>
+      <strong>{{ resumen.totalIngresos | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+    </article>
+    <article class="card">
+      <span>Total gastos</span>
+      <strong>{{ resumen.totalGastos | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+    </article>
+    <article class="card highlight">
+      <span>Balance mensual</span>
+      <strong>{{ resumen.balance | currency:'COP':'symbol-narrow':'1.0-0' }}</strong>
+    </article>
+  </section>
+
+  <section class="grid">
+    <form class="panel" (ngSubmit)="guardarMovimiento()">
+      <h2>Registrar movimiento</h2>
+
+      <label>
+        Descripción
+        <input name="descripcion" [(ngModel)]="formulario.descripcion" placeholder="Ej: Pago de salario" />
+      </label>
+
+      <label>
+        Monto
+        <input name="monto" type="number" [(ngModel)]="formulario.monto" />
+      </label>
+
+      <label>
+        Tipo
+        <select name="tipo" [(ngModel)]="formulario.tipo">
+          <option value="INGRESO">Ingreso</option>
+          <option value="GASTO">Gasto</option>
+        </select>
+      </label>
+
+      <label>
+        Fecha
+        <input name="fecha" type="date" [(ngModel)]="formulario.fecha" />
+      </label>
+
+      <label>
+        Categoría
+        <select name="categoriaId" [(ngModel)]="formulario.categoriaId">
+          <option *ngFor="let categoria of categorias" [value]="categoria.id">
+            {{ categoria.nombre }}
+          </option>
+        </select>
+      </label>
+
+      <button type="submit">Guardar movimiento</button>
+      <p class="message" *ngIf="mensaje">{{ mensaje }}</p>
+    </form>
+
+    <section class="panel movements">
+      <div class="panel-header">
+        <h2>Movimientos recientes</h2>
+        <span *ngIf="cargando">Cargando...</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Descripción</th>
+            <th>Categoría</th>
+            <th>Tipo</th>
+            <th>Monto</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let movimiento of movimientos">
+            <td>{{ movimiento.fecha | date:'dd/MM/yyyy' }}</td>
+            <td>{{ movimiento.descripcion }}</td>
+            <td>{{ movimiento.categoria.nombre }}</td>
+            <td><span [class]="obtenerClaseTipo(movimiento.tipo)">{{ movimiento.tipo }}</span></td>
+            <td>{{ movimiento.monto | currency:'COP':'symbol-narrow':'1.0-0' }}</td>
+            <td><button class="delete" (click)="eliminarMovimiento(movimiento.id)">Eliminar</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </section>
+</main>
